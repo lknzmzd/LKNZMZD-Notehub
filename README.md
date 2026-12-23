@@ -1,4 +1,5 @@
-# LKNZMZD Notehub
-Local-first personal knowledge workspace.
+# LKNZMZD Notehub v0.1.0
+Local-first personal knowledge workspace. Notes, ideas, knowledge and project references; search, tags, favorites, archive, duplicate, backup import/export and theme.
 
-Deploy on Cloudflare Pages with build command `npm run build` and output directory `dist`. No server required. Notes are stored unencrypted in the current browser; export backups regularly. No account or cross-device synchronization in v0.1.0.
+## Cloudflare Pages
+Production branch main; build command npm run build; output dist. Node 22 recommended. No dependencies or server. Run npm test for model tests. Notes are unencrypted browser-local data, not synchronized. Export backups regularly; import merges and preserves existing matching IDs. Project references are text, not live integrations. Do not store secrets.

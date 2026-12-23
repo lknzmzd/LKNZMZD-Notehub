@@ -1,0 +1,4 @@
+export const types=['Note','Idea','Knowledge','Project'];
+export function valid(n){return n && typeof n.id==='string' && ['title','body','tags','project','updated'].every(k=>typeof n[k]==='string') && types.includes(n.type) && typeof n.favorite==='boolean' && typeof n.archived==='boolean'}
+export function parseBackup(raw){const b=JSON.parse(raw);if(b.version!==1||!Array.isArray(b.notes)||!b.notes.every(valid)||new Set(b.notes.map(n=>n.id)).size!==b.notes.length)throw Error('Invalid backup');return b.notes}
+export function search(notes,q,view){return notes.filter(n=>(view==='Archive'?n.archived:!n.archived)&&(view==='All'||view==='Archive'||(view==='Favorites'?n.favorite:n.type===view))&&[n.title,n.body,n.tags,n.project].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.updated.localeCompare(a.updated))}
