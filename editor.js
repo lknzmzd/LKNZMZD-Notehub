@@ -1,0 +1,3 @@
+export const templates={Meeting:'# Meeting\n\n## Agenda\n\n## Decisions\n\n## Action items\n- [ ] ', 'Project plan':'# Project plan\n\n## Objective\n\n## Milestones\n\n## Risks\n',Research:'# Research\n\n## Question\n\n## Sources\n\n## Findings\n','Daily journal':'# Daily journal\n\n## Priorities\n\n## Progress\n\n## Reflection\n'};
+export function revisionsFor(previous,history){if(!previous)return history;return [previous,...history].slice(0,20)}
+export function markdownBlocks(source){return source.split(/\r?\n/).map(line=>{const h=line.match(/^(#{1,3})\s+(.*)$/);if(h)return {tag:'h'+h[1].length,text:h[2]};if(/^[-*] /.test(line))return {tag:'p',text:'• '+line.slice(2)};return {tag:'p',text:line}})}
