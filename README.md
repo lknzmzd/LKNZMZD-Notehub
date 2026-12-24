@@ -1,4 +1,4 @@
-# LKNZMZD Notehub v0.4.0
+# LKNZMZD Notehub v0.5.0
 Local-first personal knowledge workspace. Notes, ideas, knowledge and project references; search, tags, favorites, archive, duplicate, backup import/export and theme.
 
 ## Cloudflare Pages
@@ -9,3 +9,5 @@ Autosave after 1.2 seconds for titled entries; up to 20 prior content revisions 
 Notebooks are optional text labels with filtering. Stable ID links use [[id:UUID]], with outgoing links and backlinks. The clickable graph displays up to 40 active entries. Existing backups remain compatible. Project references remain local text fields.
 
 PWA shell caches after first successful online visit. Install availability depends on browser. Attachments use IndexedDB (20 MB per file); notes remain in localStorage. Attachment export downloads individual files, not a restorable bundle. Deleting a note does not automatically delete its files; remove attachments first. Untitled edits autosave as Untitled. Storage estimate is origin-wide. Weekly note backup reminder appears in the app.
+
+Complete backup export includes notes and attachment data (50 MiB raw attachment limit); full attachment restoration is not implemented. Sync merge helpers are tested separately and not wired to the UI or any server. No cloud data is transmitted. Authentication, D1 provisioning, deletion tombstones and conflict resolution UI are prerequisites for enabling sync. Notes still use localStorage.
