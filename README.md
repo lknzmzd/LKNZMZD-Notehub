@@ -11,3 +11,6 @@ Notebooks are optional text labels with filtering. Stable ID links use [[id:UUID
 PWA shell caches after first successful online visit. Install availability depends on browser. Attachments use IndexedDB (20 MB per file); notes remain in localStorage. Attachment export downloads individual files, not a restorable bundle. Deleting a note does not automatically delete its files; remove attachments first. Untitled edits autosave as Untitled. Storage estimate is origin-wide. Weekly note backup reminder appears in the app.
 
 Complete backup export includes notes and attachment data (50 MiB raw attachment limit); full attachment restoration is not implemented. Sync merge helpers are tested separately and not wired to the UI or any server. No cloud data is transmitted. Authentication, D1 provisioning, deletion tombstones and conflict resolution UI are prerequisites for enabling sync. Notes still use localStorage.
+
+## v0.5.1
+Complete backup restore validates attachment ownership, encoding, duplicate IDs and size limits. Existing note IDs and their attachments are skipped. Attachment writes are atomic within IndexedDB; note writes remain separate with best-effort rollback. Browser interruption between writes may leave orphan files. Cloud sync remains disabled.

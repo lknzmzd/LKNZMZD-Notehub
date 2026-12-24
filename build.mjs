@@ -1,1 +1,1 @@
-import {mkdir,copyFile} from 'node:fs/promises'; await mkdir('dist',{recursive:true}); for(const f of ['index.html','app.js','style.css','model.js','editor.js','links.js','storage.js','sync.js','manifest.webmanifest','icon.svg','sw.js','_headers']) await copyFile(f,'dist/'+f);
+import {mkdir,copyFile} from 'node:fs/promises'; await mkdir('dist',{recursive:true}); for(const f of ['index.html','app.js','style.css','model.js','editor.js','links.js','storage.js','sync.js','backup.js','manifest.webmanifest','icon.svg','sw.js','_headers']) await copyFile(f,'dist/'+f);

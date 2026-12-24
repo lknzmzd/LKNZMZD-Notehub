@@ -5,3 +5,5 @@ export const putFile=file=>fileOperation('readwrite',s=>s.put(file));
 export const removeFile=id=>fileOperation('readwrite',s=>s.delete(id));
 export const allFiles=()=>fileOperation('readonly',s=>s.getAll());
 export function allowedSize(size){return Number.isFinite(size)&&size>=0&&size<=20*1024*1024}
+
+export async function addFilesAtomic(files){const db=await openAttachments();try{await new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Restore aborted'));tx.onerror=()=>reject(tx.error);for(const f of files)tx.objectStore('files').add(f)})}finally{db.close()}}
