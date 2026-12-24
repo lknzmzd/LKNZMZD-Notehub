@@ -1,0 +1,1 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {allowedSize} from './storage.js';test('attachment size boundaries',()=>{assert.equal(allowedSize(20*1024*1024),true);assert.equal(allowedSize(20*1024*1024+1),false);assert.equal(allowedSize(-1),false);assert.equal(allowedSize(NaN),false)})
