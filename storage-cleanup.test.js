@@ -1,0 +1,1 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {orphanFiles} from './storage.js';test('only missing owners are orphaned',()=>assert.deepEqual(orphanFiles([{id:'a',noteId:'1'},{id:'b',noteId:'2'}],[{id:'1',archived:true}]),[{id:'b',noteId:'2'}]));test('empty attachment list',()=>assert.deepEqual(orphanFiles([],[{id:'1'}]),[]));

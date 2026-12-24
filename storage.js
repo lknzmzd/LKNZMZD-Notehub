@@ -7,3 +7,6 @@ export const allFiles=()=>fileOperation('readonly',s=>s.getAll());
 export function allowedSize(size){return Number.isFinite(size)&&size>=0&&size<=20*1024*1024}
 
 export async function addFilesAtomic(files){const db=await openAttachments();try{await new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Restore aborted'));tx.onerror=()=>reject(tx.error);for(const f of files)tx.objectStore('files').add(f)})}finally{db.close()}}
+
+export function orphanFiles(files,notes){const ids=new Set(notes.map(n=>n.id));return files.filter(f=>!ids.has(f.noteId))}
+export async function removeFilesAtomic(ids){const db=await openAttachments();try{await new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Cleanup aborted'));tx.onerror=()=>reject(tx.error);for(const id of ids)tx.objectStore('files').delete(id)})}finally{db.close()}}

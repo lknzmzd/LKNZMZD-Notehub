@@ -14,3 +14,6 @@ Complete backup export includes notes and attachment data (50 MiB raw attachment
 
 ## v0.5.1
 Complete backup restore validates attachment ownership, encoding, duplicate IDs and size limits. Existing note IDs and their attachments are skipped. Attachment writes are atomic within IndexedDB; note writes remain separate with best-effort rollback. Browser interruption between writes may leave orphan files. Cloud sync remains disabled.
+
+## v0.5.2
+Orphan attachments can be exported individually and removed after explicit confirmation. Archived notes retain ownership. Cleanup rechecks persisted notes before deleting, but concurrent tabs are not transactionally coordinated. D1 migration is a proposed schema only; no cloud endpoints or authentication are enabled. Notes remain in localStorage.
