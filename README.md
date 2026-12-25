@@ -26,3 +26,6 @@ Redesigned workspace, collection metrics, list/grid views, sorting, command sear
 
 ## v0.7.0 Connected Knowledge
 Interactive Markdown tasks, project collections, exact tag/project/task filters, daily journal, local related-note scoring, latest-edit activity and Markdown/text export and browser print. Activity represents latest note edits, not historical writing events. Related suggestions are deterministic, not AI. No cloud services required. Cache-first navigation keeps the installed shell consistent until the next service worker activates.
+
+## v0.8.0 Knowledge Intelligence
+Local extractive summaries and keyword suggestions, note pinning and colors, saved filters, multi-file Markdown/text import, latest revision changed-range comparison, graph labels and zoom. Saved filters remain browser-local preferences and are not included in note backups. No external AI provider or cloud sync. Full block editing and browser integration tests remain outstanding.

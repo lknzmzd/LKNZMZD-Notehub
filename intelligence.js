@@ -1,0 +1,6 @@
+const stop=new Set('the a an and or to of in is it for on with as at by be this that from are was were will can have has not you your we our i my'.split(' '));
+export function keywords(body){const counts=new Map();for(const w of body.toLowerCase().match(/[\p{L}]{3,}/gu)||[]){if(!stop.has(w))counts.set(w,(counts.get(w)||0)+1)}return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8).map(x=>x[0])}
+export function summarize(body){const terms=new Set(keywords(body));return body.split(/(?<=[.!?])\s+|\n+/).map((text,index)=>({text:text.trim(),index,score:(text.toLowerCase().match(/[\p{L}]{3,}/gu)||[]).filter(w=>terms.has(w)).length})).filter(x=>x.text.length>20).sort((a,b)=>b.score-a.score).slice(0,3).sort((a,b)=>a.index-b.index).map(x=>x.text)}
+export function revisionDiff(oldText,newText){const a=oldText.split('\n'),b=newText.split('\n');let start=0,end=0;while(start<Math.min(a.length,b.length)&&a[start]===b[start])start++;while(end<Math.min(a.length,b.length)-start&&a[a.length-1-end]===b[b.length-1-end])end++;return {removed:a.slice(start,a.length-end),added:b.slice(start,b.length-end)}}
+export function markdownImport(name,body){return {title:name.replace(/\.(md|markdown|txt)$/i,'').slice(0,200)||'Untitled',body}}
+export function pinnedFirst(notes){return [...notes].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))}
