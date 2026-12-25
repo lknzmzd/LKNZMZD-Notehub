@@ -1,0 +1,3 @@
+import {valid} from '../model.js';
+export function validateMutation(b){if(!b||typeof b.id!=='string'||!b.id||b.id.length>128||!Number.isSafeInteger(b.revision)||b.revision<0||typeof b.deleted!=='boolean')throw Error('Invalid mutation');if(b.deleted){if(b.revision===0)throw Error('Cannot delete missing note');return {id:b.id,revision:b.revision,deleted:true,payload:'{}'}}if(!valid(b.note)||b.note.id!==b.id)throw Error('Invalid note');const payload=JSON.stringify(b.note);if(new TextEncoder().encode(payload).length>256*1024)throw Error('Note exceeds 256 KiB');return {id:b.id,revision:b.revision,deleted:false,payload}}
+export function sameOrigin(request){return request.headers.get('Origin')===new URL(request.url).origin}

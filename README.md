@@ -29,3 +29,6 @@ Interactive Markdown tasks, project collections, exact tag/project/task filters,
 
 ## v0.8.0 Knowledge Intelligence
 Local extractive summaries and keyword suggestions, note pinning and colors, saved filters, multi-file Markdown/text import, latest revision changed-range comparison, graph labels and zoom. Saved filters remain browser-local preferences and are not included in note backups. No external AI provider or cloud sync. Full block editing and browser integration tests remain outstanding.
+
+## v0.9.0 Cloud foundations
+Disabled-by-default Pages Functions API, verified Cloudflare Access JWT identity, owner-scoped D1 reads and revision-checked writes, tombstones, bounded request bodies, same-origin mutation checks and a cloud status control. See docs/cloud-setup.md. No automatic synchronization or external integration is enabled; provisioning and staging security tests are required.
