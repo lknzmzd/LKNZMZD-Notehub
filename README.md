@@ -38,3 +38,6 @@ Nested notebook paths and descendant filtering, Markdown table/callout insertion
 
 ## v0.9.2
 Safe DOM-based Markdown rendering, tables, fenced code, callouts, inline formatting, HTTP(S) links and live split preview. This is a Markdown subset, not a full CommonMark or WYSIWYG editor. Browser smoke test workflow added.
+
+## v0.9.3
+Manual cloud review: paginated validated remote records, local-only uploads, remote-only downloads, explicit revision-checked conflict uploads and separate-copy imports. No automatic deletion, background sync or attachment transfer. Requires configured Cloudflare Access and D1; disabled by default. Local workspace must be trusted for the authenticated account; do not share browser profiles between users.
