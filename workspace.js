@@ -1,0 +1,4 @@
+export function notebookTree(notes){const root={children:new Map(),count:0};for(const n of notes){if(n.archived||!n.notebook)continue;let node=root;for(const part of n.notebook.split('/').map(s=>s.trim()).filter(Boolean)){if(!node.children.has(part))node.children.set(part,{children:new Map(),count:0});node=node.children.get(part);node.count++}}return root}
+export function inNotebook(name,filter){return !filter||name===filter||name?.startsWith(filter+'/')}
+export function tableMarkdown(rows,cols){if(!Number.isInteger(rows)||!Number.isInteger(cols)||rows<1||rows>20||cols<1||cols>10)throw Error('Table dimensions out of range');const line=a=>'| '+a.join(' | ')+' |';return [line(Array.from({length:cols},(_,i)=>'Column '+(i+1))),line(Array(cols).fill('---')),...Array.from({length:rows},()=>line(Array(cols).fill(' ')))].join('\n')}
+export function safeFilename(title){return (title.replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,100)||'note')}

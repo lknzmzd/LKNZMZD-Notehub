@@ -32,3 +32,6 @@ Local extractive summaries and keyword suggestions, note pinning and colors, sav
 
 ## v0.9.0 Cloud foundations
 Disabled-by-default Pages Functions API, verified Cloudflare Access JWT identity, owner-scoped D1 reads and revision-checked writes, tombstones, bounded request bodies, same-origin mutation checks and a cloud status control. See docs/cloud-setup.md. No automatic synchronization or external integration is enabled; provisioning and staging security tests are required.
+
+## v0.9.1
+Nested notebook paths and descendant filtering, Markdown table/callout insertion, mobile toolbar, pending-write unload protection. Cloud remains disabled. Full rich-text rendering and browser integration verification remain release blockers.
