@@ -20,3 +20,6 @@ Orphan attachments can be exported individually and removed after explicit confi
 
 ## v0.5.3
 IndexedDB schema v2 adds a workspace store alongside existing files. First load copies legacy notes without deleting the original localStorage snapshot. Subsequent writes use IndexedDB with snapshot comparison to reject stale writes. Complete restore commits notes and attachments in one transaction. Legacy snapshot is no longer updated. Browser migration and concurrency testing remain required; cloud sync is disabled.
+
+## v0.6.0 Knowledge Studio
+Redesigned workspace, collection metrics, list/grid views, sorting, command search (Ctrl/Cmd K), formatting toolbar, focus mode, reading statistics and recent notes. Existing data schema unchanged. Cloud synchronization remains disabled.
