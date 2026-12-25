@@ -35,3 +35,6 @@ Disabled-by-default Pages Functions API, verified Cloudflare Access JWT identity
 
 ## v0.9.1
 Nested notebook paths and descendant filtering, Markdown table/callout insertion, mobile toolbar, pending-write unload protection. Cloud remains disabled. Full rich-text rendering and browser integration verification remain release blockers.
+
+## v0.9.2
+Safe DOM-based Markdown rendering, tables, fenced code, callouts, inline formatting, HTTP(S) links and live split preview. This is a Markdown subset, not a full CommonMark or WYSIWYG editor. Browser smoke test workflow added.

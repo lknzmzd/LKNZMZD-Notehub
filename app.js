@@ -1,3 +1,4 @@
+import {renderMarkdown} from './markdown.js';
 import {notebookTree,inNotebook,tableMarkdown} from './workspace.js';
 import {keywords,summarize,revisionDiff,markdownImport,pinnedFirst} from './intelligence.js';
 import {tasks,toggleTask,groups,filterNotes,dailyTitle,related,activity} from './knowledge.js';
@@ -27,7 +28,7 @@ $('theme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.
 function schedule(){clearTimeout(timer);if(!active)return;$('status').textContent='Unsaved changes';timer=setTimeout(()=>{if(active&&dirty()){const n=draft();if(!n.title.trim()){n.title='Untitled';$('title').value=n.title}save(n)}},1200)}
 $('form').addEventListener('input',schedule);
 $('template').onchange=()=>{const t=templates[$('template').value];if(t&&(!$('body').value||confirm('Append template to current content?'))){$('body').value+=($('body').value?'\n\n':'')+t;schedule()}$('template').value=''};
-$('preview').onclick=()=>{const out=$('rendered');out.hidden=!out.hidden;out.replaceChildren();if(!out.hidden)for(const block of markdownBlocks($('body').value)){const el=document.createElement(block.tag);el.textContent=block.text;out.append(el)}};
+$('preview').onclick=()=>{const out=$('rendered');out.hidden=!out.hidden;if(!out.hidden)renderMarkdown(out,$('body').value)};
 $('history').onclick=()=>{const out=$('revisions');out.hidden=!out.hidden;out.replaceChildren();if(out.hidden)return;const history=Array.isArray(active?.revisions)?active.revisions:[];if(!history.length)out.textContent='No saved revisions yet.';for(const rev of history){if(!rev||typeof rev.body!=='string')continue;const b=document.createElement('button');b.type='button';b.textContent='Restore '+String(rev.updated)+' — '+String(rev.title);b.onclick=()=>{if(!confirm('Restore this revision? Current saved content will remain in history.'))return;for(const k of ['title','body','tags','project','type','notebook'])$(k).value=rev[k]||'';save(draft());out.hidden=true};out.append(b)}};
 
 function refreshNotebooks(){const sel=$('notebookFilter'),v=sel.value;sel.replaceChildren(new Option('All notebooks',''));$('notebooks').replaceChildren();for(const name of notebooks(notes)){sel.add(new Option(name,name));$('notebooks').append(new Option(name,name))}if(v&&!notebooks(notes).includes(v)&&notes.some(n=>inNotebook(n.notebook,v)))sel.add(new Option(v,v));sel.value=[...sel.options].some(o=>o.value===v)?v:''}
@@ -53,7 +54,7 @@ $('recoverOrphans').onclick=async()=>{try{if(blocked)throw Error('Note storage u
 $('cleanOrphans').onclick=async()=>{try{if(blocked||dirty())throw Error('Save edits and verify note storage first');const files=orphanFiles(await allFiles(),notes);if(!files.length){alert('No orphan attachments');return}if(!confirm('Permanently remove '+files.length+' orphan attachments? Export them first if needed.'))return;await cleanupWorkspace(files.map(f=>f.id));usage();alert('Orphan cleanup completed')}catch(e){alert(e.message)}};
 
 function refreshStudio(){const m=$('metrics');m.replaceChildren();stats(notes).forEach((value,i)=>{const box=document.createElement('div'),num=document.createElement('strong'),label=document.createElement('small');num.textContent=value;label.textContent=['Notes','Starred','Notebooks'][i];box.append(num,label);m.append(box)});$('welcome').hidden=!!active;const recent=$('recent');recent.replaceChildren();for(const n of sortNotes(notes.filter(n=>!n.archived),'recent').slice(0,5)){const b=document.createElement('button');b.textContent=n.title||'Untitled';b.onclick=()=>open(n);recent.append(b)}updateWords()}
-function updateWords(){const s=wordStats($('body').value);$('wordStats').textContent=s.words+' words · '+s.characters+' characters · '+s.minutes+' min read'}
+function updateWords(){refreshPreview();const s=wordStats($('body').value);$('wordStats').textContent=s.words+' words · '+s.characters+' characters · '+s.minutes+' min read'}
 $('body').addEventListener('input',()=>{updateWords();refreshTasks()});$('sort').onchange=render;$('layout').onclick=()=>{const grid=$('list').classList.toggle('cards');$('layout').textContent=grid?'List':'Grid'};$('quickNew').onclick=()=>$('new').click();
 $('formatTools').onclick=e=>{const mode=e.target.dataset.format;if(!mode)return;const b=$('body');b.setRangeText(formatSelection(b.value.slice(b.selectionStart,b.selectionEnd),mode),b.selectionStart,b.selectionEnd,'end');b.focus();schedule();updateWords();refreshTasks()};
 $('focusMode').onclick=()=>{const on=document.body.classList.toggle('focusMode');$('focusMode').textContent=on?'Exit focus':'Focus'};
@@ -89,3 +90,6 @@ $('cloudStatus').onclick=async()=>{try{const r=await fetch('./api/notes',{creden
 function drawNotebookTree(){const box=$('notebookTree');box.replaceChildren();function walk(node,parent,depth){for(const [name,child] of [...node.children].sort((a,b)=>a[0].localeCompare(b[0]))){const path=parent?parent+'/'+name:name,b=document.createElement('button');b.textContent='  '.repeat(depth)+name+' · '+child.count;b.style.paddingInlineStart=(8+depth*12)+'px';b.onclick=()=>{const sel=$('notebookFilter');if(![...sel.options].some(o=>o.value===path))sel.add(new Option(path,path));sel.value=path;view='All';render()};box.append(b);walk(child,path,depth+1)}}walk(notebookTree(notes),'',0)}
 function insertText(text){const b=$('body');b.setRangeText('\n'+text+'\n',b.selectionStart,b.selectionEnd,'end');b.focus();schedule();updateWords()}
 $('insertTable').onclick=()=>insertText(tableMarkdown(3,3));$('insertCallout').onclick=()=>insertText('> **Note:** Add important context here.');
+
+function refreshPreview(){for(const id of ['livePreview','rendered'])if(!$(id).hidden)renderMarkdown($(id),$('body').value)}
+$('splitPreview').onclick=()=>{const p=$('livePreview');p.hidden=!p.hidden;$('writingSurface').classList.toggle('split',!p.hidden);$('splitPreview').textContent=p.hidden?'Split view':'Editor only';refreshPreview()};
