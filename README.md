@@ -23,3 +23,6 @@ IndexedDB schema v2 adds a workspace store alongside existing files. First load 
 
 ## v0.6.0 Knowledge Studio
 Redesigned workspace, collection metrics, list/grid views, sorting, command search (Ctrl/Cmd K), formatting toolbar, focus mode, reading statistics and recent notes. Existing data schema unchanged. Cloud synchronization remains disabled.
+
+## v0.7.0 Connected Knowledge
+Interactive Markdown tasks, project collections, exact tag/project/task filters, daily journal, local related-note scoring, latest-edit activity and Markdown/text export and browser print. Activity represents latest note edits, not historical writing events. Related suggestions are deterministic, not AI. No cloud services required. Cache-first navigation keeps the installed shell consistent until the next service worker activates.
