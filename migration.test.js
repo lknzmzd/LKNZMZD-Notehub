@@ -1,0 +1,1 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {migrationChoice} from './storage.js';test('first migration uses legacy',()=>assert.deepEqual(migrationChoice(undefined,[{id:'a'}]),[{id:'a'}]));test('existing empty workspace is authoritative',()=>assert.deepEqual(migrationChoice([],[{id:'a'}]),[]));

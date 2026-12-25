@@ -17,3 +17,6 @@ Complete backup restore validates attachment ownership, encoding, duplicate IDs 
 
 ## v0.5.2
 Orphan attachments can be exported individually and removed after explicit confirmation. Archived notes retain ownership. Cleanup rechecks persisted notes before deleting, but concurrent tabs are not transactionally coordinated. D1 migration is a proposed schema only; no cloud endpoints or authentication are enabled. Notes remain in localStorage.
+
+## v0.5.3
+IndexedDB schema v2 adds a workspace store alongside existing files. First load copies legacy notes without deleting the original localStorage snapshot. Subsequent writes use IndexedDB with snapshot comparison to reject stale writes. Complete restore commits notes and attachments in one transaction. Legacy snapshot is no longer updated. Browser migration and concurrency testing remain required; cloud sync is disabled.
