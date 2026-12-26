@@ -50,3 +50,6 @@ Chromium browser smoke test now verifies redacted export, complete export, inval
 
 ## v0.9.6 Offline and recovery hardening
 Service worker now uses network-first navigation with cached offline fallback, immediate activation and explicit API bypass (never cache authenticated API responses). Cached static modules remain available offline. Corrupt or inaccessible legacy localStorage no longer blocks loading a valid IndexedDB workspace. Caveat: when legacy localStorage is corrupt and IndexedDB is empty, the user must restore from a backup; the corrupt legacy payload is not overwritten by this release. No account isolation or cloud provisioning is claimed.
+
+## v0.9.7 Multi-tab and legacy recovery tests
+Extended Chromium smoke suite covers two simultaneous tabs, stale write rejection, reload preservation of winning data, and corrupt legacy localStorage with a healthy IndexedDB workspace. Stale-write warnings explicitly tell users to preserve unsaved edits and reload. This does not automatically merge concurrent edits, and it does not isolate different authenticated accounts sharing the same browser origin.
