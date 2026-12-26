@@ -44,3 +44,6 @@ Manual cloud review: paginated validated remote records, local-only uploads, rem
 
 ## v0.9.4 Portable ecosystem interchange
 Export selected or all active notes as versioned LKNZMZD knowledge exchange JSON. Explicit opt-in for note body, target labels for JARVIS/Life OS/Second Brain/Workflow/Learnflow, strict import validation, per-note import as a new local copy with source provenance. Target labels are metadata only: no receiving application is connected and no external transmission occurs. Attachments and archived notes are excluded.
+
+## v0.9.5 Exchange verification
+Chromium browser smoke test now verifies redacted export, complete export, invalid-package rejection, explicit import confirmation, copy-on-import, reload persistence, and unchanged original note. Exchange validation rejects duplicate exported note IDs and excessively long project references. These checks cover local browser exchange only, not remote application authentication or interoperability.
