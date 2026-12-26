@@ -41,3 +41,6 @@ Safe DOM-based Markdown rendering, tables, fenced code, callouts, inline formatt
 
 ## v0.9.3
 Manual cloud review: paginated validated remote records, local-only uploads, remote-only downloads, explicit revision-checked conflict uploads and separate-copy imports. No automatic deletion, background sync or attachment transfer. Requires configured Cloudflare Access and D1; disabled by default. Local workspace must be trusted for the authenticated account; do not share browser profiles between users.
+
+## v0.9.4 Portable ecosystem interchange
+Export selected or all active notes as versioned LKNZMZD knowledge exchange JSON. Explicit opt-in for note body, target labels for JARVIS/Life OS/Second Brain/Workflow/Learnflow, strict import validation, per-note import as a new local copy with source provenance. Target labels are metadata only: no receiving application is connected and no external transmission occurs. Attachments and archived notes are excluded.
