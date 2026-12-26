@@ -47,3 +47,6 @@ Export selected or all active notes as versioned LKNZMZD knowledge exchange JSON
 
 ## v0.9.5 Exchange verification
 Chromium browser smoke test now verifies redacted export, complete export, invalid-package rejection, explicit import confirmation, copy-on-import, reload persistence, and unchanged original note. Exchange validation rejects duplicate exported note IDs and excessively long project references. These checks cover local browser exchange only, not remote application authentication or interoperability.
+
+## v0.9.6 Offline and recovery hardening
+Service worker now uses network-first navigation with cached offline fallback, immediate activation and explicit API bypass (never cache authenticated API responses). Cached static modules remain available offline. Corrupt or inaccessible legacy localStorage no longer blocks loading a valid IndexedDB workspace. Caveat: when legacy localStorage is corrupt and IndexedDB is empty, the user must restore from a backup; the corrupt legacy payload is not overwritten by this release. No account isolation or cloud provisioning is claimed.
