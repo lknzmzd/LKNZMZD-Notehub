@@ -53,3 +53,6 @@ Service worker now uses network-first navigation with cached offline fallback, i
 
 ## v0.9.7 Multi-tab and legacy recovery tests
 Extended Chromium smoke suite covers two simultaneous tabs, stale write rejection, reload preservation of winning data, and corrupt legacy localStorage with a healthy IndexedDB workspace. Stale-write warnings explicitly tell users to preserve unsaved edits and reload. This does not automatically merge concurrent edits, and it does not isolate different authenticated accounts sharing the same browser origin.
+
+## v0.9.8 CI browser-context correction
+Fix Chromium multi-tab and corrupted-legacy recovery scenarios to open pages in the same browser context, sharing IndexedDB and localStorage as real tabs do. Previous v0.9.7 smoke run failed because independent browser.newPage() calls isolated storage, so its multi-tab scenario was invalid. Unit/build CI passed in v0.9.7; v0.9.8 browser run must still pass before this is considered verified.
