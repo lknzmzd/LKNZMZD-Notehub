@@ -56,3 +56,6 @@ Extended Chromium smoke suite covers two simultaneous tabs, stale write rejectio
 
 ## v0.9.8 CI browser-context correction
 Fix Chromium multi-tab and corrupted-legacy recovery scenarios to open pages in the same browser context, sharing IndexedDB and localStorage as real tabs do. Previous v0.9.7 smoke run failed because independent browser.newPage() calls isolated storage, so its multi-tab scenario was invalid. Unit/build CI passed in v0.9.7; v0.9.8 browser run must still pass before this is considered verified.
+
+## v0.9.9 Browser CI repair
+Playwright browser smoke tests now explicitly create browser.newContext({acceptDownloads:true}) before creating tabs with context.newPage(). Playwright forbids context.newPage() on the implicit context created by browser.newPage(), which caused v0.9.8 CI failure. This commit corrects test infrastructure, not application account isolation.
