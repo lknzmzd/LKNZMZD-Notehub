@@ -59,3 +59,6 @@ Fix Chromium multi-tab and corrupted-legacy recovery scenarios to open pages in 
 
 ## v0.9.9 Browser CI repair
 Playwright browser smoke tests now explicitly create browser.newContext({acceptDownloads:true}) before creating tabs with context.newPage(). Playwright forbids context.newPage() on the implicit context created by browser.newPage(), which caused v0.9.8 CI failure. This commit corrects test infrastructure, not application account isolation.
+
+## v0.9.10 Preserve actionable conflict warning
+Fix a real UI regression found by Chromium CI: save() overwrote the specific cross-tab conflict status with generic 'Not saved — retry', obscuring the recovery instructions. Preserve the actionable warning while keeping the user's unsaved draft in the stale tab. Browser test additionally asserts the stale title remains in the editor after rejected save. Automatic merge and account isolation remain out of scope.
