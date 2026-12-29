@@ -65,3 +65,6 @@ Fix a real UI regression found by Chromium CI: save() overwrote the specific cro
 
 ## v0.9.11 Cloud pagination integrity
 Reject duplicate, oversized and control-character API cursors before D1 queries. Client rejects out-of-order or duplicate cloud records and cursors not matching the last returned note ID, preventing misleading or incomplete manual sync comparisons. Includes adversarial client pagination tests. Cloud remains disabled unless explicitly configured; account-isolated browser storage and external app authorization are not implemented.
+
+## v0.9.12 Cloud identity pinning and privacy defaults
+Add authenticated `/api/identity` endpoint (Cloudflare Access JWT verification) and require a stable owner identifier across each manual cloud review and transfer. A changed identity blocks the transfer and requires refresh. Manual transfer confirmation names the cloud owner and warns that local browser notes are not account-isolated. Fix cloud tombstone title rendering. Knowledge exchange defaults to excluding note bodies. This is a fail-closed transfer guard, **not** per-account local storage: shared browser profiles remain unsafe for multi-user cloud transfers.
