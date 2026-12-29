@@ -68,3 +68,6 @@ Reject duplicate, oversized and control-character API cursors before D1 queries.
 
 ## v0.9.12 Cloud identity pinning and privacy defaults
 Add authenticated `/api/identity` endpoint (Cloudflare Access JWT verification) and require a stable owner identifier across each manual cloud review and transfer. A changed identity blocks the transfer and requires refresh. Manual transfer confirmation names the cloud owner and warns that local browser notes are not account-isolated. Fix cloud tombstone title rendering. Knowledge exchange defaults to excluding note bodies. This is a fail-closed transfer guard, **not** per-account local storage: shared browser profiles remain unsafe for multi-user cloud transfers.
+
+## v0.9.13 Explicit local-to-cloud identity binding
+Manual cloud review now requires explicit consent to bind the current local browser workspace to one verified Cloudflare Access owner. The binding is stored locally, checked before each transfer, and a different cloud owner is refused instead of being offered local notes. Missing/unavailable browser storage blocks transfers. This does **not** isolate local IndexedDB notes or attachments across accounts; use separate browser profiles for different users. Binding an existing workspace does not automatically transfer notes. A future release must implement true per-account local storage and safe migration.
