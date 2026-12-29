@@ -62,3 +62,6 @@ Playwright browser smoke tests now explicitly create browser.newContext({acceptD
 
 ## v0.9.10 Preserve actionable conflict warning
 Fix a real UI regression found by Chromium CI: save() overwrote the specific cross-tab conflict status with generic 'Not saved — retry', obscuring the recovery instructions. Preserve the actionable warning while keeping the user's unsaved draft in the stale tab. Browser test additionally asserts the stale title remains in the editor after rejected save. Automatic merge and account isolation remain out of scope.
+
+## v0.9.11 Cloud pagination integrity
+Reject duplicate, oversized and control-character API cursors before D1 queries. Client rejects out-of-order or duplicate cloud records and cursors not matching the last returned note ID, preventing misleading or incomplete manual sync comparisons. Includes adversarial client pagination tests. Cloud remains disabled unless explicitly configured; account-isolated browser storage and external app authorization are not implemented.
