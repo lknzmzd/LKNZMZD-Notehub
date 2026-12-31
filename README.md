@@ -77,3 +77,6 @@ Cloud-owner binding is now recorded in the existing IndexedDB workspace store wi
 
 ## v0.9.15 Cloud identity race checks and honest draft recovery
 Manual cloud review now revalidates the authenticated owner after paginated fetch and before binding the local workspace; transfer verifies owner both before and after the IndexedDB binding check. This narrows session-switch race windows (it cannot make a multi-request browser workflow atomic). Cross-tab conflict instructions now correctly advise copying unsaved editor text: exporting the saved backup does not include rejected edits. Chromium smoke asserts the corrected recovery instruction.
+
+## v0.9.16 Account-specific IndexedDB foundation (not yet activated)
+Add a separate IndexedDB database per exact authenticated owner identifier, with independent note and attachment stores, compare-and-swap note writes, and tests for identity separation and stale writes. The Chromium test exercises two isolated account databases. Existing app screens still use the legacy shared local workspace: this module is deliberately not wired into the UI until explicit migration, attachments, and session-switch handling are completed. Do not treat this release as full account isolation.
