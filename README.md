@@ -80,3 +80,6 @@ Manual cloud review now revalidates the authenticated owner after paginated fetc
 
 ## v0.9.16 Account-specific IndexedDB foundation (not yet activated)
 Add a separate IndexedDB database per exact authenticated owner identifier, with independent note and attachment stores, compare-and-swap note writes, and tests for identity separation and stale writes. The Chromium test exercises two isolated account databases. Existing app screens still use the legacy shared local workspace: this module is deliberately not wired into the UI until explicit migration, attachments, and session-switch handling are completed. Do not treat this release as full account isolation.
+
+## v0.9.17 Atomic copy-only account migration primitives
+Add `accountFiles` and `copyToAccount` to copy notes and attachments into an account-specific IndexedDB database in one transaction. Migration rejects duplicate note/file IDs, orphan attachments, and nonempty destinations; it never deletes or changes legacy data. Browser smoke covers copied attachments and repeated-migration rejection. This is a storage primitive only: no user-facing migration button or account-aware editor is enabled yet. The caller must take a consistent snapshot of legacy notes and files and verify account identity before and after the operation.

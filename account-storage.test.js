@@ -10,3 +10,5 @@ test('account database names are deterministic and identity-specific',()=>{
 test('reject invalid account identifiers',()=>{
  for(const value of ['',null,undefined,42,'x'.repeat(257)])assert.throws(()=>accountDatabaseName(value),/Invalid account/);
 });
+
+test('account database names distinguish case and suffixes',()=>{assert.notEqual(accountDatabaseName('owner'),accountDatabaseName('owner '));assert.notEqual(accountDatabaseName('Owner'),accountDatabaseName('owner'))});

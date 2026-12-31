@@ -43,3 +43,36 @@ export async function writeAccountNotes(owner,expected,next){
     tx.onerror=()=>reject(tx.error||Error('Account workspace transaction failed'));
   })}finally{db.close()}
 }
+
+export async function accountFiles(owner){
+ const db=await openAccountDatabase(owner);
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('files','readonly'),r=tx.objectStore('files').getAll();
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+ })}finally{db.close()}
+}
+// Copy-only migration: destination must be empty. Notes and attachments commit together.
+export async function copyToAccount(owner,notes,files){
+ if(!Array.isArray(notes)||!Array.isArray(files))throw Error('Invalid migration data');
+ const noteIds=new Set();
+ for(const n of notes){if(!n||typeof n.id!=='string'||!n.id||noteIds.has(n.id))throw Error('Invalid migration note');noteIds.add(n.id)}
+ const fileIds=new Set();
+ for(const file of files){if(!file||typeof file.id!=='string'||!file.id||fileIds.has(file.id)||!noteIds.has(file.noteId))throw Error('Invalid migration attachment');fileIds.add(file.id)}
+ const db=await openAccountDatabase(owner);
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction(['notes','files'],'readwrite'),noteStore=tx.objectStore('notes'),fileStore=tx.objectStore('files');
+  const current=noteStore.get('workspace'),count=fileStore.count();
+  let workspace,attachments;
+  const attempt=()=>{
+   if(workspace===undefined||attachments===undefined)return;
+   if(workspace!==null||attachments!==0){tx.abort();return}
+   noteStore.put(notes,'workspace');
+   for(const file of files)fileStore.add(file);
+  };
+  current.onsuccess=()=>{workspace=current.result===undefined?null:current.result;attempt()};
+  count.onsuccess=()=>{attachments=count.result;attempt()};
+  tx.oncomplete=()=>resolve({notes:notes.length,files:files.length});
+  tx.onabort=()=>reject(Error('Account migration refused: destination is not empty or transaction failed'));
+  tx.onerror=()=>reject(tx.error||Error('Account migration failed'));
+ })}finally{db.close()}
+}
