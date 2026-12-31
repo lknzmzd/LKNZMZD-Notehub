@@ -74,3 +74,6 @@ Manual cloud review now requires explicit consent to bind the current local brow
 
 ## v0.9.14 Durable cloud-owner binding
 Cloud-owner binding is now recorded in the existing IndexedDB workspace store with a readwrite transaction that refuses a different owner. Clearing the old localStorage binding alone no longer permits rebinding existing notes to a different account. Existing matching localStorage bindings are migrated on cloud review. The Chromium smoke test checks persistence after clearing localStorage and rejects a different owner. This is still a shared local note collection, not per-account IndexedDB isolation. Clearing all site data removes both notes and binding; exporting backups remains essential.
+
+## v0.9.15 Cloud identity race checks and honest draft recovery
+Manual cloud review now revalidates the authenticated owner after paginated fetch and before binding the local workspace; transfer verifies owner both before and after the IndexedDB binding check. This narrows session-switch race windows (it cannot make a multi-request browser workflow atomic). Cross-tab conflict instructions now correctly advise copying unsaved editor text: exporting the saved backup does not include rejected edits. Chromium smoke asserts the corrected recovery instruction.
