@@ -1,3 +1,4 @@
+import {copyToAccount,accountNotes,accountFiles} from './account-storage.js';
 import {makeExchange,parseExchange,planExchange,importedNote} from './interchange.js';
 import {planCloud,fetchCloud,uploadCloud,equal} from './cloud-client.js';
 import {renderMarkdown} from './markdown.js';
@@ -8,7 +9,7 @@ import {stats,sortNotes,wordStats,formatSelection} from './studio.js';
 import {types,search,parseBackup} from './model.js';
 import {templates,revisionsFor,markdownBlocks} from './editor.js';
 import {outgoing,backlinks,graph,notebooks} from './links.js';
-import {listFiles,putFile,removeFile,allFiles,allowedSize,addFilesAtomic,orphanFiles,removeFilesAtomic,loadWorkspace,writeWorkspace,cleanupWorkspace,cloudWorkspaceOwner,bindCloudWorkspaceOwner} from './storage.js';
+import {listFiles,putFile,removeFile,allFiles,allowedSize,addFilesAtomic,orphanFiles,removeFilesAtomic,loadWorkspace,writeWorkspace,cleanupWorkspace,cloudWorkspaceOwner,bindCloudWorkspaceOwner,legacyMigrationSnapshot} from './storage.js';
 import {parseComplete,planRestore} from './backup.js';
 const $=id=>document.getElementById(id),key='notehub.v1';let notes=[],view='All',active=null,blocked=false,timer=null;
 try{let legacy=[];try{const raw=localStorage.getItem(key);legacy=raw?parseBackup(raw):[]}catch(e){console.warn('Legacy localStorage backup unavailable; checking IndexedDB workspace',e)}notes=parseBackup(JSON.stringify({version:1,notes:await loadWorkspace(legacy)}))}catch(e){blocked=true;$('status').textContent='Storage unavailable: '+e.message}
@@ -103,6 +104,28 @@ async function requireCloudBinding(owner){const bound=await cloudWorkspaceOwner(
 
 async function cloudOwner(){const response=await fetch('./api/identity',{credentials:'same-origin',cache:'no-store',redirect:'error'});if(!response.ok)throw Error('Cloud identity unavailable: '+response.status);const data=await response.json();if(typeof data.owner!=='string'||!data.owner||data.owner.length>256)throw Error('Invalid cloud identity');return data.owner}
 
+$('migrateAccount').onclick=async()=>{
+ if(syncBusy||writing||dirty()){$('migrationStatus').textContent='Save current edits before migration.';return}
+ syncBusy=true;const status=$('migrationStatus');status.textContent='Verifying account and local data…';
+ try{
+  const owner=await cloudOwner();
+  const bound=await cloudWorkspaceOwner();
+  if(bound!==owner)throw Error('Local workspace must already be bound to the current cloud identity using Sync review.');
+  const snapshot=await legacyMigrationSnapshot();
+  if(!Array.isArray(snapshot.notes)||!snapshot.notes.every(n=>n&&typeof n.id==='string'))throw Error('Legacy workspace is unavailable');
+  if(!equal(snapshot.notes,notes))throw Error('Another tab changed notes; reload before migrating');
+  const sourceFiles=snapshot.files.filter(file=>snapshot.notes.some(n=>n.id===file.noteId));
+  const excluded=snapshot.files.length-sourceFiles.length;
+  if((await accountNotes(owner)).length||(await accountFiles(owner)).length)throw Error('Destination account already contains data; migration refused.');
+  if(await cloudOwner()!==owner)throw Error('Cloud identity changed; migration cancelled');
+  if(!confirm('Copy '+snapshot.notes.length+' saved notes and '+sourceFiles.length+' attachments to the separate account database for '+owner+'? '+excluded+' orphan attachments will not be copied. Original local data stays unchanged. This does not activate account switching or cloud upload.')){status.textContent='Migration cancelled.';return}
+  if(await cloudOwner()!==owner||await cloudWorkspaceOwner()!==owner)throw Error('Cloud identity changed; migration cancelled');
+  const result=await copyToAccount(owner,snapshot.notes,sourceFiles);
+  const copied=await accountNotes(owner),files=await accountFiles(owner);
+  if(!equal(copied,snapshot.notes)||files.length!==sourceFiles.length)throw Error('Migration copy verification failed; original data is intact.');
+  status.textContent='Copied '+result.notes+' notes and '+result.files+' attachments into isolated account storage. Original workspace unchanged. Editor still uses original workspace.';
+ }catch(e){status.textContent='Migration not completed: '+e.message}finally{syncBusy=false}
+};
 $('cloudReview').onclick=()=>{$('syncDialog').showModal();reviewCloud()};
 $('syncRefresh').onclick=()=>reviewCloud();
 async function reviewCloud(){if(syncBusy)return;syncBusy=true;const box=$('syncActions');box.replaceChildren();$('syncStatus').textContent='Checking cloud…';try{reviewedCloudOwner=null;const owner=await cloudOwner();const remote=await fetchCloud();if(await cloudOwner()!==owner)throw Error('Cloud identity changed while fetching notes; review cancelled');reviewedCloudOwner=owner;const bound=await cloudWorkspaceOwner();const legacy=localCloudBinding();if(bound&&bound!==owner||legacy&&legacy!==owner)throw Error('This browser workspace is already bound to another cloud identity. Use a separate browser profile.');if(!bound){if(!legacy&&!confirm('This local workspace has no persistent cloud identity binding. Bind it to '+owner+'? Existing local notes are not uploaded automatically. Only do this in your private browser profile.'))throw Error('Cloud workspace binding declined');if(await cloudOwner()!==owner)throw Error('Cloud identity changed before workspace binding; review cancelled');await bindCloudWorkspaceOwner(owner)}await requireCloudBinding(owner);const actions=planCloud(notes,remote);$('syncStatus').textContent=actions.length+' differences to review';for(const action of actions){const row=document.createElement('section'),title=document.createElement('strong');title.textContent=action.local?.title||action.remote?.note?.title||'Deleted cloud note';row.append(title);const detail=document.createElement('p');detail.textContent=action.kind==='upload'?'Local only':action.kind==='download'?'Cloud only':action.remote.deleted?'Cloud deletion record — local copy retained':'Different versions — choose explicitly';row.append(detail);const add=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{if(syncBusy||writing||dirty()){alert('Save your current edits first.');return}if(!confirm(label+'? Cloud account: '+reviewedCloudOwner+' — local notes may belong to another user.'))return;syncBusy=true;try{if(!reviewedCloudOwner||await cloudOwner()!==reviewedCloudOwner)throw Error('Cloud identity changed; refresh review before transfer');await requireCloudBinding(reviewedCloudOwner);if(await cloudOwner()!==reviewedCloudOwner)throw Error('Cloud identity changed during transfer verification; refresh review');await fn();$('syncStatus').textContent='Transfer completed. Refresh comparison.';box.replaceChildren();render()}catch(e){$('syncStatus').textContent=e.message}finally{syncBusy=false}};row.append(b)};if(action.local)add(action.kind==='upload'?'Upload local note':'Keep local version in cloud',async()=>{const current=notes.find(n=>n.id===action.local.id);if(!equal(current,action.local))throw Error('Local note changed; refresh review');await uploadCloud(current,action.remote?.revision||0)});if(action.remote&&!action.remote.deleted)add(action.kind==='download'?'Download note':'Import cloud version as separate copy',async()=>{const n=action.remote.note;const copy=action.kind==='conflict'||notes.some(x=>x.id===n.id);const incoming=copy?{...n,id:crypto.randomUUID(),title:n.title+' (cloud copy)'}:n;if(!await persist([...notes,incoming]))throw Error('Local save failed')});box.append(row)}}catch(e){$('syncStatus').textContent=e.message+' — local notes unchanged.'}finally{syncBusy=false}}

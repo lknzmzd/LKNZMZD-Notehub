@@ -19,3 +19,17 @@ export const cleanupWorkspace=ids=>workspaceTransaction((existing,store,files)=>
 
 export async function cloudWorkspaceOwner(){const db=await openAttachments();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('workspace','readonly'),r=tx.objectStore('workspace').get('cloudOwner');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}finally{db.close()}}
 export async function bindCloudWorkspaceOwner(owner){if(typeof owner!=='string'||!owner||owner.length>256)throw Error('Invalid cloud owner');const db=await openAttachments();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('workspace','readwrite'),store=tx.objectStore('workspace'),r=store.get('cloudOwner');let bound;tx.oncomplete=()=>resolve(bound);tx.onabort=()=>reject(tx.error||Error('Cloud binding transaction aborted'));r.onsuccess=()=>{bound=r.result||owner;if(bound!==owner){tx.abort();reject(Error('Workspace belongs to a different cloud identity'))}else if(!r.result)store.put(owner,'cloudOwner')};r.onerror=()=>reject(r.error)})}finally{db.close()}}
+
+export async function legacyMigrationSnapshot(){
+ const db=await openAttachments();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction(['workspace','files'],'readonly');
+  const notesRequest=tx.objectStore('workspace').get('notes');
+  const filesRequest=tx.objectStore('files').getAll();
+  let snapshot;
+  tx.oncomplete=()=>resolve(snapshot);
+  tx.onabort=()=>reject(tx.error||Error('Cannot read legacy workspace'));
+  notesRequest.onsuccess=()=>{if(filesRequest.readyState==='done')snapshot={notes:notesRequest.result,files:filesRequest.result}};
+  filesRequest.onsuccess=()=>{if(notesRequest.readyState==='done')snapshot={notes:notesRequest.result,files:filesRequest.result}};
+ })}finally{db.close()}
+}
