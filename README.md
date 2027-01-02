@@ -86,3 +86,6 @@ Add `accountFiles` and `copyToAccount` to copy notes and attachments into an acc
 
 ## v0.9.18 Controlled copy-only migration UI
 The Cloud synchronization review now exposes an explicitly confirmed copy-only migration into the account-specific IndexedDB database. A single readonly legacy transaction captures saved notes and attachments, excluding orphan attachments. Migration checks the authenticated owner and durable legacy binding, checks for unsaved edits and concurrent note changes, refuses nonempty destinations, and verifies copied note contents and attachment count. Legacy notes and attachments remain untouched and active; the editor does not switch storage. Session changes during the IndexedDB copy cannot be made atomic with Cloudflare Access; account switching is not enabled.
+
+## v0.9.19 End-to-end migration browser coverage
+Extend Chromium smoke tests to exercise the actual Cloud review and migration UI with a mocked authenticated identity and empty cloud collection. Verify saved notes are copied into the owner-specific database, original notes remain unchanged, copied attachment counts match, and repeat migration is refused. Cloudflare Access and production deployment are not exercised by this local browser test. The editor continues to use legacy storage.
