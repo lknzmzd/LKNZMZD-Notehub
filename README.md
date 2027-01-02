@@ -89,3 +89,6 @@ The Cloud synchronization review now exposes an explicitly confirmed copy-only m
 
 ## v0.9.19 End-to-end migration browser coverage
 Extend Chromium smoke tests to exercise the actual Cloud review and migration UI with a mocked authenticated identity and empty cloud collection. Verify saved notes are copied into the owner-specific database, original notes remain unchanged, copied attachment counts match, and repeat migration is refused. Cloudflare Access and production deployment are not exercised by this local browser test. The editor continues to use legacy storage.
+
+## v0.9.20 Account-scoped attachment operations
+Introduce account-specific attachment listing, insertion, removal and atomic note-plus-attachment updates with optimistic concurrency checks. Chromium tests verify attachments are invisible across account databases, atomic writes succeed, stale writes roll back, and removal is scoped. These APIs are foundations only; the live editor still uses legacy storage and no automatic account switching is enabled.

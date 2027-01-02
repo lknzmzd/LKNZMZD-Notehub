@@ -76,3 +76,34 @@ export async function copyToAccount(owner,notes,files){
   tx.onerror=()=>reject(tx.error||Error('Account migration failed'));
  })}finally{db.close()}
 }
+
+export async function accountFileOperation(owner,mode,operation){
+ const db=await openAccountDatabase(owner);
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('files',mode),request=operation(tx.objectStore('files'));
+  tx.oncomplete=()=>resolve(request.result);
+  tx.onabort=()=>reject(tx.error||Error('Account attachment transaction aborted'));
+  tx.onerror=()=>reject(tx.error||Error('Account attachment transaction failed'));
+ })}finally{db.close()}
+}
+export const accountListFiles=(owner,noteId)=>accountFileOperation(owner,'readonly',store=>store.index('noteId').getAll(noteId));
+export const accountPutFile=(owner,file)=>accountFileOperation(owner,'readwrite',store=>store.put(file));
+export const accountRemoveFile=(owner,id)=>accountFileOperation(owner,'readwrite',store=>store.delete(id));
+// Note and attachment writes are committed together with an optimistic workspace check.
+export async function writeAccountWorkspace(owner,expected,next,files=[]){
+ if(!Array.isArray(expected)||!Array.isArray(next)||!Array.isArray(files))throw Error('Invalid account workspace update');
+ const db=await openAccountDatabase(owner);
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction(['notes','files'],'readwrite'),notes=tx.objectStore('notes'),attachments=tx.objectStore('files');
+  const read=notes.get('workspace');let conflict=false;
+  read.onsuccess=()=>{
+   const current=read.result===undefined?[]:read.result;
+   if(JSON.stringify(current)!==JSON.stringify(expected)){conflict=true;tx.abort();return}
+   for(const file of files)attachments.add(file);
+   notes.put(next,'workspace');
+  };
+  tx.oncomplete=()=>resolve(next);
+  tx.onabort=()=>reject(Error(conflict?'Account workspace changed in another tab':'Account workspace transaction failed'));
+  tx.onerror=()=>reject(tx.error||Error('Account workspace transaction failed'));
+ })}finally{db.close()}
+}
